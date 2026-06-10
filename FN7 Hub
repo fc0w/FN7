@@ -1,0 +1,369 @@
+-- FN7 Hub - V12.1 RESTORED EDITION 2026
+-- Creator: mahmodmoker221 | Specially Formatted for Faisal | Delta Compatible
+
+local Players = game:GetService("Players")
+local LocalPlayer = Players.LocalPlayer
+local RunService = game:GetService("RunService")
+local UIS = game:GetService("UserInputService")
+
+-- [1. الزر الدائري الفخم الأصلي المتحرك]
+local ScreenGui = Instance.new("ScreenGui", LocalPlayer:WaitForChild("PlayerGui"))
+ScreenGui.Name = "FN7_Final_v12_1"
+ScreenGui.ResetOnSpawn = false
+
+local ToggleBtn = Instance.new("TextButton", ScreenGui)
+ToggleBtn.Size = UDim2.new(0, 75, 0, 75)
+ToggleBtn.Position = UDim2.new(0.05, 0, 0.2, 0)
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+ToggleBtn.Text = "FN7"
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.Font = Enum.Font.GothamBold
+ToggleBtn.TextSize = 20
+ToggleBtn.Draggable = true
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(1, 0)
+
+local ToggleStroke = Instance.new("UIStroke", ToggleBtn)
+ToggleStroke.Thickness = 3.5
+task.spawn(function()
+    while true do
+        for i = 0, 1, 0.01 do
+            ToggleStroke.Color = Color3.fromHSV(i, 0.9, 1)
+            task.wait(0.02)
+        end
+    end
+end)
+
+-- [2. تصميم القائمة الرئيسية الأصلي والكامل]
+local MainFrame = Instance.new("Frame", ScreenGui)
+MainFrame.Size = UDim2.new(0, 680, 0, 460)
+MainFrame.Position = UDim2.new(0.3, 0, 0.25, 0)
+MainFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 17)
+MainFrame.BorderSizePixel = 0
+MainFrame.Visible = false
+MainFrame.Draggable = true
+Instance.new("UICorner", MainFrame).CornerRadius = UDim.new(0, 12)
+
+local MainStroke = Instance.new("UIStroke", MainFrame)
+MainStroke.Thickness = 2
+MainStroke.Color = Color3.fromRGB(0, 210, 255)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    MainFrame.Visible = not MainFrame.Visible
+end)
+
+local TopCenter = Instance.new("TextLabel", MainFrame)
+TopCenter.Text = "FN7 Hub"
+TopCenter.Size = UDim2.new(1, 0, 0, 40)
+TopCenter.TextColor3 = Color3.fromRGB(255, 255, 255)
+TopCenter.Font = Enum.Font.GothamBold
+TopCenter.TextSize = 20
+TopCenter.BackgroundTransparency = 1
+
+local Divider = Instance.new("Frame", MainFrame)
+Divider.Size = UDim2.new(0.95, 0, 0, 1)
+Divider.Position = UDim2.new(0.025, 0, 0, 40)
+Divider.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+
+-- [3. القوائم الجانبية المحدثة]
+local Sidebar = Instance.new("Frame", MainFrame)
+Sidebar.Size = UDim2.new(0, 180, 1, -50)
+Sidebar.Position = UDim2.new(0, 10, 0, 50)
+Sidebar.BackgroundTransparency = 1
+
+local ContentFrame = Instance.new("ScrollingFrame", MainFrame)
+ContentFrame.Size = UDim2.new(1, -210, 1, -60)
+ContentFrame.Position = UDim2.new(0, 200, 0, 50)
+ContentFrame.BackgroundTransparency = 1
+ContentFrame.CanvasSize = UDim2.new(0, 0, 2.5, 0)
+ContentFrame.ScrollBarThickness = 4
+
+local function CreateMenuTab(text, index)
+    local btn = Instance.new("TextButton", Sidebar)
+    btn.Size = UDim2.new(1, 0, 0, 42)
+    btn.Position = UDim2.new(0, 0, 0, (index - 1) * 48)
+    btn.Text = text
+    btn.BackgroundColor3 = Color3.fromRGB(24, 24, 28)
+    btn.TextColor3 = Color3.fromRGB(240, 240, 240)
+    btn.Font = Enum.Font.GothamMedium
+    btn.TextSize = 14
+    Instance.new("UICorner", btn)
+    return btn
+end
+
+local Tab1 = CreateMenuTab("البداية", 1)
+local Tab4 = CreateMenuTab("الأوامر العامة", 2)
+local Tab5 = CreateMenuTab("التخريب", 3)
+local Tab7 = CreateMenuTab("ميزات السكن الفخمة 👑", 4)
+
+local targetPlayer = nil
+local riding = false
+local rideConnection = nil
+local flinging = false
+local spectating = false
+
+-- [4. قائمة ميزات السكن والأدوات النظيفة وخفيفة الوزن]
+Tab7.MouseButton1Click:Connect(function()
+    ContentFrame:ClearAllChildren()
+    
+    local title = Instance.new("TextLabel", ContentFrame)
+    title.Text = "👑 ميزات السكن والأدوات المستقرة والخفيفة:"
+    title.Size = UDim2.new(1, 0, 0, 30)
+    title.TextColor3 = Color3.fromRGB(0, 210, 255)
+    title.Font = Enum.Font.GothamBold
+    title.BackgroundTransparency = 1
+    
+    local function CreateGearsBtn(text, pos, callback)
+        local b = Instance.new("TextButton", ContentFrame)
+        b.Size = UDim2.new(0, 420, 0, 38)
+        b.Position = pos
+        b.Text = "✨ " .. text
+        b.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+        b.TextColor3 = Color3.new(1, 1, 1)
+        b.Font = Enum.Font.GothamMedium
+        b.TextSize = 13
+        b.TextXAlignment = Enum.TextXAlignment.Left
+        Instance.new("UICorner", b)
+        b.MouseButton1Click:Connect(callback)
+        return b
+    end
+    
+    local y = 40
+    
+    -- إخفاء الرجل اليمنى فقط بناء على طلبك
+    CreateGearsBtn("إخفاء الرجل اليمنى فوراً (مظهر الكوربلوكس السريع)", UDim2.new(0, 10, 0, y), function()
+        local char = LocalPlayer.Character
+        if char then
+            local parts = {"RightUpperLeg", "RightLowerLeg", "RightFoot", "RightLeg"}
+            for _, name in pairs(parts) do
+                local p = char:FindFirstChild(name)
+                if p then p.Transparency = 1 end
+            end
+        end
+    end)
+    y = y + 44
+    
+    CreateGearsBtn("تفعيل رأس هيدلس المخفي (Headless Head)", UDim2.new(0, 10, 0, y), function()
+        local char = LocalPlayer.Character
+        if char and char:FindFirstChild("Head") then
+            char.Head.Transparency = 1
+            if char.Head:FindFirstChild("face") then char.Head.face.Transparency = 1 end
+        end
+    end)
+    y = y + 44
+    
+    CreateGearsBtn("تضخيم حجم رأس اللاعب (مظهر مضحك وفخم)", UDim2.new(0, 10, 0, y), function()
+        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if hum and hum:FindFirstChild("HeadScale") then
+            hum.HeadScale.Value = 3.5
+        elseif LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Head") then
+            local mesh = LocalPlayer.Character.Head:FindFirstChildOfClass("SpecialMesh")
+            if mesh then mesh.Scale = Vector3.new(3, 3, 3) end
+        end
+    end)
+    y = y + 44
+    
+    CreateGearsBtn("تفعيل هالة النار المتوهجة حول الجسم", UDim2.new(0, 10, 0, y), function()
+        local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if root then Instance.new("Fire", root).Color = Color3.fromRGB(255, 65, 0) end
+    end)
+    y = y + 44
+
+    CreateGearsBtn("تفعيل أثر خطوط النيون المضيئة وراك عند المشي", UDim2.new(0, 10, 0, y), function()
+        local root = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if root then
+            local t = Instance.new("Trail", root)
+            local a0 = Instance.new("Attachment", root) a0.Position = Vector3.new(0, 0.8, 0)
+            local a1 = Instance.new("Attachment", root) a1.Position = Vector3.new(0, -0.8, 0)
+            t.Attachment0 = a0 t.Attachment1 = a1
+            t.Color = ColorSequence.new(Color3.fromRGB(0, 255, 255))
+        end
+    end)
+end)
+
+-- [5. قائمة الأوامر العامة والقفز الخارق]
+Tab4.MouseButton1Click:Connect(function()
+    ContentFrame:ClearAllChildren()
+    
+    local SpeedInput = Instance.new("TextBox", ContentFrame)
+    SpeedInput.Size = UDim2.new(0, 280, 0, 40)
+    SpeedInput.Position = UDim2.new(0, 10, 0, 10)
+    SpeedInput.PlaceholderText = "اكتب سرعة الجري هنا (العادية 16)..."
+    SpeedInput.TextColor3 = Color3.new(1,1,1)
+    SpeedInput.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    Instance.new("UICorner", SpeedInput)
+    
+    local RunBtn = Instance.new("TextButton", ContentFrame)
+    RunBtn.Size = UDim2.new(0, 130, 0, 40)
+    RunBtn.Position = UDim2.new(0, 300, 0, 10)
+    RunBtn.Text = "تطبيق السرعة"
+    RunBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 50)
+    RunBtn.TextColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", RunBtn)
+    RunBtn.MouseButton1Click:Connect(function()
+        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if hum then hum.WalkSpeed = tonumber(SpeedInput.Text) or 16 end
+    end)
+    
+    local JumpInput = Instance.new("TextBox", ContentFrame)
+    JumpInput.Size = UDim2.new(0, 280, 0, 40)
+    JumpInput.Position = UDim2.new(0, 10, 0, 60)
+    JumpInput.PlaceholderText = "اكتب قوة القفز هنا (العادية 50)..."
+    JumpInput.TextColor3 = Color3.new(1,1,1)
+    JumpInput.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    Instance.new("UICorner", JumpInput)
+    
+    local JumpBtn = Instance.new("TextButton", ContentFrame)
+    JumpBtn.Size = UDim2.new(0, 130, 0, 40)
+    JumpBtn.Position = UDim2.new(0, 300, 0, 60)
+    JumpBtn.Text = "تطبيق القفز الخارق"
+    JumpBtn.BackgroundColor3 = Color3.fromRGB(255, 150, 0)
+    JumpBtn.TextColor3 = Color3.new(1,1,1)
+    Instance.new("UICorner", JumpBtn)
+    JumpBtn.MouseButton1Click:Connect(function()
+        local hum = LocalPlayer.Character and LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if hum then 
+            hum.JumpPower = tonumber(JumpInput.Text) or 50 
+            hum.UseJumpPower = true
+        end
+    end)
+end)
+
+-- [6. إعادة قائمة التخريب الأصلية الكاملة غصب مع الأزرار وصورة الضحية]
+Tab5.MouseButton1Click:Connect(function()
+    ContentFrame:ClearAllChildren()
+    
+    local TargetInput = Instance.new("TextBox", ContentFrame)
+    TargetInput.Size = UDim2.new(0, 250, 0, 35)
+    TargetInput.Position = UDim2.new(0, 10, 0, 10)
+    TargetInput.PlaceholderText = "اكتب يوزر أو اسم الضحية للتأديب..."
+    TargetInput.TextColor3 = Color3.new(1,1,1)
+    TargetInput.BackgroundColor3 = Color3.fromRGB(30, 30, 35)
+    Instance.new("UICorner", TargetInput)
+    
+    local PredictionLabel = Instance.new("TextLabel", ContentFrame)
+    PredictionLabel.Size = UDim2.new(0, 250, 0, 25)
+    PredictionLabel.Position = UDim2.new(0, 10, 0, 50)
+    PredictionLabel.Text = "المستهدف التلقائي: لا أحد"
+    PredictionLabel.TextColor3 = Color3.fromRGB(0, 210, 255)
+    PredictionLabel.BackgroundTransparency = 1
+    
+    local AvatarImage = Instance.new("ImageLabel", ContentFrame)
+    AvatarImage.Size = UDim2.new(0, 75, 0, 75)
+    AvatarImage.Position = UDim2.new(0, 270, 0, 10)
+    AvatarImage.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+    AvatarImage.Image = "rbxassetid://0"
+    Instance.new("UICorner", AvatarImage)
+    
+    TargetInput:GetPropertyChangedSignal("Text"):Connect(function()
+        local text = TargetInput.Text:lower()
+        if text == "" then targetPlayer = nil PredictionLabel.Text = "المستهدف التلقائي: لا أحد" AvatarImage.Image = "rbxassetid://0" return end
+        for _, p in pairs(Players:GetPlayers()) do
+            if p ~= LocalPlayer and (p.Name:lower():sub(1, #text) == text or p.DisplayName:lower():sub(1, #text) == text) then
+                targetPlayer = p
+                PredictionLabel.Text = "المستهدف: " .. p.Name
+                AvatarImage.Image = "https://www.roblox.com/headshot-thumbnail/image?userId="..p.UserId.."&width=420&height=420&format=png"
+                break
+            end
+        end
+    end)
+    
+    local function CreateLayoutBtn(text, pos, color)
+        local b = Instance.new("TextButton", ContentFrame)
+        b.Size = UDim2.new(0, 185, 0, 40)
+        b.Position = pos
+        b.Text = text
+        b.BackgroundColor3 = color
+        b.TextColor3 = Color3.new(1,1,1)
+        b.Font = Enum.Font.GothamBold
+        b.TextSize = 12
+        Instance.new("UICorner", b)
+        return b
+    end
+
+    local SpectateBtn = CreateLayoutBtn("مشاهدة اللاعب", UDim2.new(0, 10, 0, 100), Color3.fromRGB(0, 120, 200))
+    local TeleportBtn = CreateLayoutBtn("الانتقال إلى اللاعب", UDim2.new(0, 205, 0, 100), Color3.fromRGB(0, 120, 200))
+    local FlingBtn = CreateLayoutBtn("فلنق وتسطيح اللاعب", UDim2.new(0, 10, 0, 150), Color3.fromRGB(255, 0, 50))
+    local RideBtn = CreateLayoutBtn("ركوب فوق ظهر اللاعب: معطّل", UDim2.new(0, 205, 0, 150), Color3.fromRGB(150, 0, 150))
+    local SitBtn = CreateLayoutBtn("جلوس فوق اللاعب", UDim2.new(0, 10, 0, 200), Color3.fromRGB(45, 45, 50))
+
+    SpectateBtn.MouseButton1Click:Connect(function()
+        if targetPlayer and targetPlayer.Character and targetPlayer.Character:FindFirstChild("Humanoid") then
+            spectating = not spectating
+            workspace.CurrentCamera.CameraSubject = spectating and targetPlayer.Character.Humanoid or LocalPlayer.Character.Humanoid
+            SpectateBtn.Text = spectating and "جاري المشاهدة..." or "مشاهدة اللاعب"
+        end
+    end)
+    
+    TeleportBtn.MouseButton1Click:Connect(function()
+        if targetPlayer and targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            LocalPlayer.Character.HumanoidRootPart.CFrame = targetPlayer.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, -2)
+        end
+    end)
+    
+    FlingBtn.MouseButton1Click:Connect(function()
+        flinging = not flinging
+        local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if flinging and targetPlayer and targetPlayer.Character and myRoot then
+            FlingBtn.Text = "جاري التسطيح غصب..."
+            task.spawn(function()
+                while flinging and targetPlayer and targetPlayer.Character and myRoot do
+                    local tRoot = targetPlayer.Character:FindFirstChild("HumanoidRootPart")
+                    if tRoot then
+                        myRoot.CFrame = tRoot.CFrame * CFrame.Angles(math.rad(90), 0, 0)
+                        myRoot.AssemblyLinearVelocity = Vector3.new(12000, 12000, 12000)
+                        myRoot.AssemblyAngularVelocity = Vector3.new(0, 99999, 0)
+                    end
+                    task.wait()
+                end
+            end)
+        else
+            flinging = false FlingBtn.Text = "فلنق وتسطيح اللاعب"
+            if myRoot then myRoot.AssemblyLinearVelocity = Vector3.zero myRoot.AssemblyAngularVelocity = Vector3.zero end
+        end
+    end)
+    
+    RideBtn.MouseButton1Click:Connect(function()
+        riding = not riding
+        local myRoot = LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart")
+        if riding and targetPlayer and myRoot then
+            RideBtn.Text = "جاري الركوب فوق ظهره 😂"
+            RideBtn.BackgroundColor3 = Color3.fromRGB(0, 180, 50)
+            rideConnection = RunService.Heartbeat:Connect(function()
+                local tChar = targetPlayer.Character
+                local tRoot = tChar and tChar:FindFirstChild("HumanoidRootPart")
+                if tRoot and myRoot then myRoot.CFrame = tRoot.CFrame * CFrame.new(0, 1.5, 0.5) myRoot.AssemblyLinearVelocity = Vector3.zero end
+            end)
+        else
+            riding = false RideBtn.Text = "ركوب فوق ظهر اللاعب: معطّل" RideBtn.BackgroundColor3 = Color3.fromRGB(150, 0, 150)
+            if rideConnection then rideConnection:Disconnect() rideConnection = nil end
+        end
+    end)
+    
+    SitBtn.MouseButton1Click:Connect(function()
+        if targetPlayer and targetPlayer.Character and targetPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            LocalPlayer.Character.HumanoidRootPart.CFrame = targetPlayer.Character.HumanoidRootPart.CFrame * CFrame.new(0, 2.8, 0)
+        end
+    end)
+end)
+
+-- [7. واجهة زر البداية والتنويه الأصلي]
+Tab1.MouseButton1Click:Connect(function()
+    ContentFrame:ClearAllChildren()
+    local lbl = Instance.new("TextLabel", ContentFrame)
+    lbl.Size = UDim2.new(1, 0, 0, 60)
+    lbl.Text = "المنشئ المعتمد: mahmodmoker221\nنسخة FN7 Hub V12.1 الكاملة والمستقرة والمقاومة للتعليق!"
+    lbl.TextColor3 = Color3.fromRGB(220, 220, 220)
+    lbl.Font = Enum.Font.GothamBold
+    lbl.TextSize = 14
+    lbl.BackgroundTransparency = 1
+    
+    local ClearLbl = Instance.new("TextLabel", ContentFrame)
+    ClearLbl.Size = UDim2.new(1, 0, 0, 80)
+    ClearLbl.Position = UDim2.new(0, 0, 0, 90)
+    ClearLbl.Text = "🚀 السكربت جاهز ومستقر بالكامل للإطلاق العام! 🚀"
+    ClearLbl.TextColor3 = Color3.fromRGB(0, 255, 150)
+    ClearLbl.Font = Enum.Font.GothamBold
+    ClearLbl.TextSize = 20
+    ClearLbl.BackgroundTransparency = 1
+end)
+
